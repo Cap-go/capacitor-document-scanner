@@ -344,14 +344,13 @@ public class DocumentScannerPlugin extends Plugin {
             // Re-size the preview whenever the window changes (fold/unfold, rotation, split screen)
             // instead of reading the screen size once, so the buttons always stay reachable.
             View decorView = activity.getWindow().getDecorView();
-            int minPreviewHeight = dpToPx(activity, 160);
             int fallbackPreviewHeight = dpToPx(activity, 360);
             View.OnLayoutChangeListener windowSizeListener = (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
                 if (bottom - top != oldBottom - oldTop) {
-                    updatePreviewMaxHeight(previewView, bottom - top, minPreviewHeight, fallbackPreviewHeight);
+                    updatePreviewMaxHeight(previewView, bottom - top, fallbackPreviewHeight);
                 }
             };
-            updatePreviewMaxHeight(previewView, decorView.getHeight(), minPreviewHeight, fallbackPreviewHeight);
+            updatePreviewMaxHeight(previewView, decorView.getHeight(), fallbackPreviewHeight);
             decorView.addOnLayoutChangeListener(windowSizeListener);
 
             AlertDialog dialog = builder.create();
@@ -379,8 +378,8 @@ public class DocumentScannerPlugin extends Plugin {
         return "Review the current page, then continue scanning or finish the flow.";
     }
 
-    private void updatePreviewMaxHeight(ImageView imageView, int windowHeightPx, int minHeightPx, int fallbackHeightPx) {
-        int maxHeight = ReviewDialogLayout.previewMaxHeightPx(windowHeightPx, minHeightPx, fallbackHeightPx);
+    private void updatePreviewMaxHeight(ImageView imageView, int windowHeightPx, int fallbackHeightPx) {
+        int maxHeight = ReviewDialogLayout.previewMaxHeightPx(windowHeightPx, fallbackHeightPx);
         if (imageView.getMaxHeight() != maxHeight) {
             imageView.setMaxHeight(maxHeight);
             imageView.requestLayout();
