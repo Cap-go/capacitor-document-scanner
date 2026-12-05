@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -17,6 +18,7 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -321,7 +323,8 @@ public class DocumentScannerPlugin extends Plugin {
             AlertDialog.Builder builder = new AlertDialog.Builder(activity);
             builder.setTitle(buildReviewDialogTitle(scan));
             builder.setMessage(buildReviewDialogMessage(scan));
-            builder.setView(buildReviewDialogView(activity, previewBitmap, scan));
+            ImageView previewView = new ImageView(builder.getContext());
+            builder.setView(buildReviewDialogView(builder.getContext(), previewView, previewBitmap, scan));
             builder.setCancelable(false);
 
             boolean canContinue = scan.acceptedPageFiles.size() < scan.requestedPageLimit;
@@ -338,8 +341,22 @@ public class DocumentScannerPlugin extends Plugin {
                 relaunchScanner(call);
             });
 
+            // Re-size the preview whenever the window changes (fold/unfold, rotation, split screen)
+            // instead of reading the screen size once, so the buttons always stay reachable.
+            View decorView = activity.getWindow().getDecorView();
+            int minPreviewHeight = dpToPx(activity, 160);
+            int fallbackPreviewHeight = dpToPx(activity, 360);
+            View.OnLayoutChangeListener windowSizeListener = (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                if (bottom - top != oldBottom - oldTop) {
+                    updatePreviewMaxHeight(previewView, bottom - top, minPreviewHeight, fallbackPreviewHeight);
+                }
+            };
+            updatePreviewMaxHeight(previewView, decorView.getHeight(), minPreviewHeight, fallbackPreviewHeight);
+            decorView.addOnLayoutChangeListener(windowSizeListener);
+
             AlertDialog dialog = builder.create();
             dialog.setOnDismissListener((dismissedDialog) -> {
+                decorView.removeOnLayoutChangeListener(windowSizeListener);
                 if (previewBitmap != null && !previewBitmap.isRecycled()) {
                     previewBitmap.recycle();
                 }
@@ -362,13 +379,36 @@ public class DocumentScannerPlugin extends Plugin {
         return "Review the current page, then continue scanning or finish the flow.";
     }
 
-    private View buildReviewDialogView(Context context, Bitmap previewBitmap, PendingScan scan) {
+    private void updatePreviewMaxHeight(ImageView imageView, int windowHeightPx, int minHeightPx, int fallbackHeightPx) {
+        int maxHeight = ReviewDialogLayout.previewMaxHeightPx(windowHeightPx, minHeightPx, fallbackHeightPx);
+        if (imageView.getMaxHeight() != maxHeight) {
+            imageView.setMaxHeight(maxHeight);
+            imageView.requestLayout();
+        }
+    }
+
+    private int resolveSecondaryTextColor(Context context) {
+        TypedArray attributes = context.obtainStyledAttributes(new int[] { android.R.attr.textColorSecondary });
+        try {
+            return attributes.getColor(0, 0xFF757575);
+        } finally {
+            attributes.recycle();
+        }
+    }
+
+    private View buildReviewDialogView(Context context, ImageView imageView, Bitmap previewBitmap, PendingScan scan) {
+        // Wrap the content in a ScrollView so nothing is clipped on short windows such as a
+        // folded cover screen in landscape.
+        ScrollView scrollView = new ScrollView(context);
         LinearLayout container = new LinearLayout(context);
         container.setOrientation(LinearLayout.VERTICAL);
         int padding = dpToPx(context, 12);
         container.setPadding(0, padding, 0, 0);
+        scrollView.addView(
+            container,
+            new ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT)
+        );
 
-        ImageView imageView = new ImageView(context);
         imageView.setAdjustViewBounds(true);
         imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         imageView.setImageBitmap(previewBitmap);
@@ -378,7 +418,8 @@ public class DocumentScannerPlugin extends Plugin {
         );
 
         TextView subtitle = new TextView(context);
-        subtitle.setTextColor(0xFF444444);
+        // Follow the dialog theme so the hint stays readable in dark mode.
+        subtitle.setTextColor(resolveSecondaryTextColor(context));
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         subtitle.setPadding(0, padding, 0, 0);
         subtitle.setText(
@@ -391,7 +432,7 @@ public class DocumentScannerPlugin extends Plugin {
             new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         );
 
-        return container;
+        return scrollView;
     }
 
     private Bitmap decodePreviewBitmap(File imageFile, int maxDimension) {

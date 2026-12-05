@@ -14,6 +14,7 @@ private protocol SimulatorDocumentScannerViewControllerDelegate: AnyObject {
 private final class SimulatorDocumentScannerViewController: UIViewController {
     private let sampleImages: [UIImage]
     private weak var delegate: SimulatorDocumentScannerViewControllerDelegate?
+    private let previewImageView = UIImageView()
 
     init(sampleImages: [UIImage], delegate: SimulatorDocumentScannerViewControllerDelegate) {
         self.sampleImages = sampleImages
@@ -35,6 +36,9 @@ private final class SimulatorDocumentScannerViewController: UIViewController {
         titleLabel.text = "Simulator VisionKit Scanner"
         titleLabel.font = .systemFont(ofSize: 28, weight: .bold)
         titleLabel.textAlignment = .center
+        titleLabel.numberOfLines = 0
+        titleLabel.adjustsFontSizeToFitWidth = true
+        titleLabel.minimumScaleFactor = 0.7
         titleLabel.accessibilityIdentifier = "simulator-scanner-title"
 
         let subtitleLabel = UILabel()
@@ -45,13 +49,12 @@ private final class SimulatorDocumentScannerViewController: UIViewController {
         subtitleLabel.textAlignment = .center
         subtitleLabel.numberOfLines = 0
 
-        let previewImageView = UIImageView(image: sampleImages.first)
+        previewImageView.image = sampleImages.first
         previewImageView.translatesAutoresizingMaskIntoConstraints = false
         previewImageView.contentMode = .scaleAspectFit
         previewImageView.layer.cornerRadius = 20
         previewImageView.layer.masksToBounds = true
         previewImageView.layer.borderWidth = 1
-        previewImageView.layer.borderColor = UIColor.separator.cgColor
         previewImageView.backgroundColor = UIColor.secondarySystemBackground
 
         let summaryLabel = UILabel()
@@ -92,32 +95,65 @@ private final class SimulatorDocumentScannerViewController: UIViewController {
         view.addSubview(summaryLabel)
         view.addSubview(buttonStack)
 
+        // Lay everything out inside a centered, width-capped guide pinned to the safe area so the
+        // harness never sits under the status bar or the Duo cover-screen camera cluster and
+        // relayouts on a live fold, unfold or rotation (no screen size is cached).
+        let safeArea = view.safeAreaLayoutGuide
+        let content = UILayoutGuide()
+        view.addLayoutGuide(content)
+
+        let preferredContentWidth = content.widthAnchor.constraint(equalToConstant: 560)
+        preferredContentWidth.priority = .defaultHigh
+
+        // The preview takes whatever height is left between the labels and the buttons and draws
+        // the page aspect-fit inside it, so it never overlaps the buttons on short or wide screens.
+        previewImageView.setContentHuggingPriority(.defaultLow, for: .vertical)
+        previewImageView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        previewImageView.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        previewImageView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
         NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 32),
-            titleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            titleLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            content.topAnchor.constraint(equalTo: safeArea.topAnchor),
+            content.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor),
+            content.centerXAnchor.constraint(equalTo: safeArea.centerXAnchor),
+            content.leadingAnchor.constraint(greaterThanOrEqualTo: safeArea.leadingAnchor, constant: 24),
+            content.trailingAnchor.constraint(lessThanOrEqualTo: safeArea.trailingAnchor, constant: -24),
+            preferredContentWidth,
 
-            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 12),
-            subtitleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            subtitleLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            titleLabel.topAnchor.constraint(equalTo: content.topAnchor, constant: 24),
+            titleLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            titleLabel.trailingAnchor.constraint(equalTo: content.trailingAnchor),
 
-            previewImageView.topAnchor.constraint(equalTo: subtitleLabel.bottomAnchor, constant: 28),
-            previewImageView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            previewImageView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
-            previewImageView.heightAnchor.constraint(equalTo: previewImageView.widthAnchor, multiplier: 1.35),
+            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 8),
+            subtitleLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            subtitleLabel.trailingAnchor.constraint(equalTo: content.trailingAnchor),
 
-            summaryLabel.topAnchor.constraint(equalTo: previewImageView.bottomAnchor, constant: 16),
-            summaryLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            summaryLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            previewImageView.topAnchor.constraint(equalTo: subtitleLabel.bottomAnchor, constant: 20),
+            previewImageView.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            previewImageView.trailingAnchor.constraint(equalTo: content.trailingAnchor),
 
-            buttonStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            buttonStack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
-            buttonStack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -24),
-            buttonStack.heightAnchor.constraint(equalToConstant: 116),
+            summaryLabel.topAnchor.constraint(equalTo: previewImageView.bottomAnchor, constant: 12),
+            summaryLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            summaryLabel.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+
+            buttonStack.topAnchor.constraint(equalTo: summaryLabel.bottomAnchor, constant: 16),
+            buttonStack.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            buttonStack.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            buttonStack.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -16),
 
             cancelButton.heightAnchor.constraint(equalToConstant: 52),
             useSampleButton.heightAnchor.constraint(equalToConstant: 52)
         ])
+
+        updatePreviewBorderColor()
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self], action: #selector(updatePreviewBorderColor))
+        }
+    }
+
+    @objc private func updatePreviewBorderColor() {
+        // CGColor does not follow the trait collection, so resolve it for the current appearance.
+        previewImageView.layer.borderColor = UIColor.separator.resolvedColor(with: traitCollection).cgColor
     }
 
     @objc private func cancelTapped() {
