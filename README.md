@@ -30,7 +30,7 @@ We build, improve and fix our plugins with heavy use of AI, so issues usually ge
 
 ## Key features
 
-- **Foldable ready**: tested on iPhone Duo folded, unfolded and while folding. See [Foldables, tablets and split screen](#foldables-tablets-and-split-screen).
+- **Foldable ready**: example app tested on iPhone Duo. See [Foldables, tablets and split screen](#foldables-tablets-and-split-screen).
 - **Native scanner UI**: `scanDocument()` opens the VisionKit document camera on iOS and the ML Kit document scanner on Android, with automatic edge detection and perspective correction.
 - **Multi-page scans**: capture up to 24 pages in one session, or pass `maxNumDocuments: 1` for single-page mode. Android stops after that page. On iOS the camera stops only when `iosVisionKitSwizzle` is enabled; the default binary drops the extra pages after Save.
 - **Crop and review**: Android always offers crop and rotate. On iOS, VisionKit shows its review screen before Save. Forcing the editor after every capture is an opt-in swizzle. See [iOS App Store review](#ios-app-store-review-and-the-visionkit-swizzle).
@@ -69,10 +69,10 @@ No plugin API was removed: the JavaScript API of v9 is the same as v8.
 
 ## Foldables, tablets and split screen
 
-The scanner UI fits the folded cover screen and the unfolded inner screen.
+The example app fits the folded cover screen and the unfolded inner screen, and the Android review preview adapts to the live window size.
 
-- **iPhone Duo**: tested on the folded cover screen, the unfolded inner screen, and while folding and unfolding live.
-- **Android foldables (Galaxy Z Fold, Pixel Fold), tablets and multi-window**: The plugin follows the live window size instead of a size cached at launch.
+- **iPhone Duo**: the example app was tested with a simulator scanner harness on the iPhone Duo simulator (iOS 27.2): folded cover screen, unfolded inner screen and a live fold and unfold. The native VisionKit scanner needs a real device and was not part of that run.
+- **Android foldables (Galaxy Z Fold, Pixel Fold), tablets and multi-window**: the optional review dialog preview (`reviewCapturedDocument`) follows the live window size and scrolls on short windows such as a folded cover screen in landscape. The ML Kit scanner screen itself is drawn by Google.
 
 ## Install
 
