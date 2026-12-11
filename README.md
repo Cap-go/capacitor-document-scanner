@@ -161,6 +161,16 @@ That can make App Store review harder. Static analysis may name `method_exchange
 
 ## API
 
+<!-- capgo-related-plugins:start -->
+## Related Capgo Plugins
+
+### Related & complementary Capgo plugins
+
+- [`@capgo/camera-preview`](https://github.com/Cap-go/capacitor-camera-preview) ([docs](https://capgo.app/docs/plugins/camera-preview/)) — Camera-based document page capture with auto edge detection, cropping, and ML image cleanup (VisionKit / ML Kit). Pairs directly with `capacitor-ocr` for scan-to-text pipelines; use `capacitor-camera-preview` if you need a custom HTML camera UI instead of the native document scanner sheet.
+- [`@capgo/capacitor-ocr`](https://github.com/Cap-go/capacitor-ocr) ([docs](https://capgo.app/docs/plugins/ocr/)) — Pair document page capture (`capacitor-document-scanner`) with offline on-device text recognition (`capacitor-ocr`) to turn scanned pages into searchable text.
+
+<!-- capgo-related-plugins:end -->
+
 <docgen-index>
 
 * [`scanDocument(...)`](#scandocument)
