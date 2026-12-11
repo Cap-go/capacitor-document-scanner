@@ -159,8 +159,6 @@ That can make App Store review harder. Static analysis may name `method_exchange
 |:---:|:-------:|
 | ![iOS Demo](videos/ios.gif) | ![Android Demo](videos/android.gif) |
 
-## API
-
 <!-- capgo-related-plugins:start -->
 ## Related Capgo Plugins
 
@@ -170,6 +168,8 @@ That can make App Store review harder. Static analysis may name `method_exchange
 - [`@capgo/capacitor-ocr`](https://github.com/Cap-go/capacitor-ocr) ([docs](https://capgo.app/docs/plugins/ocr/)) — Pair document page capture (`capacitor-document-scanner`) with offline on-device text recognition (`capacitor-ocr`) to turn scanned pages into searchable text.
 
 <!-- capgo-related-plugins:end -->
+
+## API
 
 <docgen-index>
 
