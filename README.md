@@ -60,6 +60,8 @@ Read the full [Capacitor Document Scanner plugin documentation](https://capgo.ap
 
 > **Note:** The major version of this plugin follows the major version of Capacitor. Use the version that matches your Capacitor installation (e.g., plugin v9 for Capacitor 9). Only the latest major version is actively maintained.
 
+Upgrading an existing app from v8? Read [Migrating from v8 to v9](#migrating-from-v8-to-v9) before you run the install command, because v9 needs Capacitor 9 installed in the same step.
+
 ## Foldables, tablets and split screen
 
 The example app fits the folded cover screen and the unfolded inner screen, and the Android review preview adapts to the live window size.
