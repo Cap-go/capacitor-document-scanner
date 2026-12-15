@@ -1,5 +1,7 @@
 # Capacitor Document Scanner Plugin: Native Scanner for iOS and Android
 
+<a id="capgocapacitor-document-scanner"></a>
+
 Scan paper documents with the native scanner UI: VisionKit on iOS and Google ML Kit on Android find the page edges, fix the perspective and return clean images. Add receipt, ID or contract capture to your app without building a camera screen.
 
 `@capgo/capacitor-document-scanner` is a Capacitor plugin for iOS and Android, usable in Ionic and plain Capacitor apps.
