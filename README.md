@@ -1,13 +1,15 @@
-# @capgo/capacitor-document-scanner
+# Capacitor Document Scanner Plugin: Native Scanner for iOS and Android
 
 Scan paper documents with the native scanner UI: VisionKit on iOS and Google ML Kit on Android find the page edges, fix the perspective and return clean images. Add receipt, ID or contract capture to your app without building a camera screen.
+
+`@capgo/capacitor-document-scanner` is a Capacitor plugin for iOS and Android, usable in Ionic and plain Capacitor apps.
 
 <a href="https://capgo.app/?ref=plugin_document_scanner"><img src="https://capgo.app/readme-banner.svg?repo=Cap-go/capacitor-document-scanner" alt="Capgo - Build Capacitor apps with AI, ship updates instantly" /></a>
 
 <div align="center">
   <p><b>Capgo</b>: push fixes to your Capacitor users in minutes, build signed iOS and Android apps without a Mac, and roll back in one click.</p>
   <h2><a href="https://capgo.app/register/?ref=plugin_document_scanner">➡️ Get started for free</a></h2>
-  <p>14-day unlimited free trial. No credit card required</p>
+  <p>14-day free trial. No credit card required</p>
 </div>
 
 > 🤖 **Building with an AI coding agent?** Install [Capgo skills](https://capgo.app/skills/?ref=plugin_document_scanner) so Claude Code, Codex, Cursor, Copilot, or Gemini CLI know how to install and use `@capgo/capacitor-document-scanner` in your Capacitor app: `npx skills add Cap-go/capgo-skills`. Then ask your agent: *"Add @capgo/capacitor-document-scanner to my Capacitor app and wire it up."* [Agent setup guides](https://capgo.app/agents/?ref=plugin_document_scanner) · [Hosted MCP](https://capgo.app/docs/ai/mcp/?ref=plugin_document_scanner)
@@ -40,9 +42,11 @@ We build, improve and fix our plugins with heavy use of AI, so issues usually ge
 
 ## Documentation
 
-The most complete doc is available here: https://capgo.app/docs/plugins/document-scanner/
+Read the full [Capacitor Document Scanner plugin documentation](https://capgo.app/docs/plugins/document-scanner/) on the Capgo docs, or start with the [Capacitor Document Scanner getting started guide](https://capgo.app/docs/plugins/document-scanner/getting-started/).
 
-## Compatibility
+<a id="compatibility"></a>
+
+## Capacitor version compatibility
 
 | Plugin version | Capacitor compatibility | Maintained |
 | -------------- | ----------------------- | ---------- |
@@ -54,19 +58,6 @@ The most complete doc is available here: https://capgo.app/docs/plugins/document
 
 > **Note:** The major version of this plugin follows the major version of Capacitor. Use the version that matches your Capacitor installation (e.g., plugin v9 for Capacitor 9). Only the latest major version is actively maintained.
 
-## Migrating from v8 to v9
-
-v9 of `@capgo/capacitor-document-scanner` targets Capacitor 9. Update Capacitor and this plugin together, then sync the native projects:
-
-```bash
-npm install @capacitor/core@^9.0.0 @capacitor/cli@^9.0.0 @capacitor/ios@^9.0.0 @capacitor/android@^9.0.0 @capgo/capacitor-document-scanner@^9.0.0
-npx cap sync
-```
-
-Capacitor 9 needs Node.js 24+, iOS 16+ (Xcode 27) and Android minSdk 26 / compileSdk 37. Follow the official [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) for the app side changes.
-
-No plugin API was removed: the JavaScript API of v9 is the same as v8.
-
 ## Foldables, tablets and split screen
 
 The example app fits the folded cover screen and the unfolded inner screen, and the Android review preview adapts to the live window size.
@@ -74,7 +65,9 @@ The example app fits the folded cover screen and the unfolded inner screen, and 
 - **iPhone Duo**: the example app was tested with a simulator scanner harness on the iPhone Duo simulator (iOS 27.2): folded cover screen, unfolded inner screen and a live fold and unfold. The native VisionKit scanner needs a real device and was not part of that run.
 - **Android foldables (Galaxy Z Fold, Pixel Fold), tablets and multi-window**: the optional review dialog preview (`reviewCapturedDocument`) follows the live window size and scrolls on short windows such as a folded cover screen in landscape. The ML Kit scanner screen itself is drawn by Google.
 
-## Install
+<a id="install"></a>
+
+## Install the Capacitor Document Scanner plugin
 
 You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
 
@@ -151,13 +144,28 @@ With the swizzle compiled in:
 
 That can make App Store review harder. Static analysis may name `method_exchangeImplementations`. You can still explain the use in the review notes: the swizzle only caps the page count and opens the editor inside Apple's document scanner. It does not read private user data, and it does not change anything outside that screen. Some submissions get a question and are approved after that explanation. Others go through with no mention of the symbol. Approval is per submission, so a previous pass does not decide the next binary.
 
-## Demo
+<a id="demo"></a>
+
+## Document scanner demo on iOS and Android
 
 ### Scanning one note
 
 | iOS | Android |
 |:---:|:-------:|
-| ![iOS Demo](videos/ios.gif) | ![Android Demo](videos/android.gif) |
+| <img src="videos/ios.gif" alt="Capacitor document scanner on iOS: VisionKit finds the edges of one note and returns the scanned page" width="300" /> | <img src="videos/android.gif" alt="Capacitor document scanner on Android: ML Kit finds the edges of one note and returns the scanned page" width="300" /> |
+
+## Migrating from v8 to v9
+
+v9 of `@capgo/capacitor-document-scanner` targets Capacitor 9. Update Capacitor and this plugin together, then sync the native projects:
+
+```bash
+npm install @capacitor/core@^9.0.0 @capacitor/cli@^9.0.0 @capacitor/ios@^9.0.0 @capacitor/android@^9.0.0 @capgo/capacitor-document-scanner@^9.0.0
+npx cap sync
+```
+
+Capacitor 9 needs Node.js 24+, iOS 16+ (Xcode 27) and Android minSdk 26 / compileSdk 37. Follow the official [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) for the app side changes.
+
+No plugin API was removed: the JavaScript API of v9 is the same as v8.
 
 <!-- capgo-related-plugins:start -->
 ## Related Capgo Plugins
@@ -169,7 +177,9 @@ That can make App Store review harder. Static analysis may name `method_exchange
 
 <!-- capgo-related-plugins:end -->
 
-## API
+<a id="api"></a>
+
+## Capacitor Document Scanner plugin API
 
 <docgen-index>
 
